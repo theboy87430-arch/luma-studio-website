@@ -253,6 +253,18 @@
     nav.links{order:3;width:100%}
     .theme-toggle{order:2;margin-left:auto}
   }
+
+  /* ---------- Visitor stats (admin) ---------- */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:14px 0}
+  .stat-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .stat-card .num{font-size:32px;font-weight:800;color:var(--accent)}
+  .stat-card .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+  .stat-card .online-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3fb68b;margin-right:6px}
+  .week-graph{display:flex;align-items:flex-end;gap:10px;height:190px;padding:18px 8px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:14px}
+  .week-graph .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+  .week-graph .bar{width:min(44px,80%);border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--accent2),var(--accent));min-height:3px;transition:height .4s ease}
+  .week-graph .val{font-weight:800;font-size:14px}
+  .week-graph .day{color:var(--muted);font-size:12px;padding-bottom:10px}
 </style>
 </head>
 <body>
@@ -368,6 +380,18 @@
 
     <!-- Dashboard -->
     <div id="dashboardView" hidden>
+      <h3 class="sec">Visitors</h3>
+      <p class="hint">How many people are visiting the Luma Studio website. Click the button to see the weekly graph.</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="num" id="statOnline">–</div><div class="lbl"><span class="online-dot"></span>Online now</div></div>
+        <div class="stat-card"><div class="num" id="statToday">–</div><div class="lbl">Visitors today</div></div>
+        <div class="stat-card"><div class="num" id="statWeek">–</div><div class="lbl">Visitors this week</div></div>
+      </div>
+      <button type="button" class="btn btn-gold btn-sm" id="weekGraphBtn">Show Weekly Graph</button>
+      <div id="weekGraphWrap" hidden>
+        <div class="week-graph" id="weekGraph"></div>
+        <p class="hint" style="margin-top:10px">Visitors per day, last 7 days.</p>
+      </div>
       <h3 class="sec" id="memberFormTitle">Add Team Member</h3>
       <p class="hint">Fill in the details below. Changes appear on the public website automatically — no code editing needed.</p>
       <form id="memberForm">
@@ -645,6 +669,10 @@ function setAdminView() {
   document.getElementById("logoutBtn").hidden = !loggedIn;
   document.getElementById("adminWho").textContent =
     loggedIn ? "Logged in as " + (currentUser.email || "admin") : "";
+  if (loggedIn) {
+    loadVisitorStats();
+    if (!visitorStatsTimer) visitorStatsTimer = setInterval(loadVisitorStats, 30000);
+  }
 }
 function openAdmin() {
   document.getElementById("adminOverlay").hidden = false;
@@ -944,6 +972,42 @@ document.getElementById("memberPhoto").addEventListener("change", function () {
   }
 });
 
+
+/* ---------- Admin: visitor stats ---------- */
+let visitorStatsTimer = null;
+async function loadVisitorStats() {
+  if (!db || !currentUser) return;
+  try {
+    const r = await db.rpc("get_visitor_stats");
+    if (r.error) throw r.error;
+    const s = r.data || {};
+    document.getElementById("statOnline").textContent = s.online_now != null ? s.online_now : "–";
+    document.getElementById("statToday").textContent = s.today_visitors != null ? s.today_visitors : "–";
+    document.getElementById("statWeek").textContent = s.week_visitors != null ? s.week_visitors : "–";
+    const graph = document.getElementById("weekGraph");
+    clearNode(graph);
+    const daily = Array.isArray(s.daily) ? s.daily : [];
+    const max = Math.max(1, ...daily.map(function (d) { return d.visitors || 0; }));
+    daily.forEach(function (d) {
+      const col = el("div", "col");
+      col.appendChild(el("div", "val", String(d.visitors || 0)));
+      const bar = el("div", "bar");
+      bar.style.height = Math.max(3, Math.round(((d.visitors || 0) / max) * 120)) + "px";
+      bar.title = (d.day || "") + ": " + (d.visitors || 0) + " visitors";
+      col.appendChild(bar);
+      const dt = new Date(d.day + "T00:00:00");
+      col.appendChild(el("div", "day", isNaN(dt) ? "" : dt.toLocaleDateString("en-GB", { weekday: "short" })));
+      graph.appendChild(col);
+    });
+  } catch (e) { /* stats are best-effort */ }
+}
+document.getElementById("weekGraphBtn").addEventListener("click", function () {
+  const wrap = document.getElementById("weekGraphWrap");
+  wrap.hidden = !wrap.hidden;
+  this.textContent = wrap.hidden ? "Show Weekly Graph" : "Hide Weekly Graph";
+  if (!wrap.hidden) loadVisitorStats();
+});
+
 (async function init() {
   if (db) {
     try {
@@ -979,6 +1043,24 @@ document.getElementById("memberPhoto").addEventListener("change", function () {
     try { localStorage.setItem("luma-theme", next); } catch (e) {}
     syncBtn();
   });
+})();
+</script>
+
+<script>
+/* Visitor counting (anonymous, no personal data) */
+(function () {
+  try {
+    var vid = localStorage.getItem("luma-visitor-id");
+    if (!vid) {
+      vid = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem("luma-visitor-id", vid);
+    }
+    var client = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabasePublishableKey);
+    client.rpc("track_visit", { p_page: "home", p_visitor: vid }).then(function () {}, function () {});
+    setInterval(function () {
+      if (!document.hidden) client.rpc("visitor_heartbeat", { p_page: "home", p_visitor: vid }).then(function () {}, function () {});
+    }, 30000);
+  } catch (e) {}
 })();
 </script>
 </body>

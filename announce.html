@@ -216,5 +216,23 @@ load();
   });
 })();
 </script>
+
+<script>
+/* Visitor counting (anonymous, no personal data) */
+(function () {
+  try {
+    var vid = localStorage.getItem("luma-visitor-id");
+    if (!vid) {
+      vid = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem("luma-visitor-id", vid);
+    }
+    var client = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabasePublishableKey);
+    client.rpc("track_visit", { p_page: "announce", p_visitor: vid }).then(function () {}, function () {});
+    setInterval(function () {
+      if (!document.hidden) client.rpc("visitor_heartbeat", { p_page: "announce", p_visitor: vid }).then(function () {}, function () {});
+    }, 30000);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
