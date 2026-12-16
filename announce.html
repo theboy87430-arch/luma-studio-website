@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Announce — Luma Studio</title>
+<meta name="description" content="Important announcements and the latest updates from Luma Studio, Creative Media Team.">
+<style>
+  :root{--bg:#0b0d12;--bg2:#11141c;--card:#161a24;--card2:#1b202e;--text:#f2f3f7;--muted:#a7adbb;--faint:#6f7686;--accent:#e8b34b;--accent2:#f5d07a;--line:rgba(255,255,255,.09);--radius:18px;--shadow:0 18px 50px rgba(0,0,0,.45)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{width:min(1180px,92%);margin:0 auto}
+  header.site{position:sticky;top:0;z-index:50;background:rgba(11,13,18,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;color:var(--text)} .brand:hover{text-decoration:none}
+  .brand-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#b97e1e);display:grid;place-items:center;color:#191204;font-weight:800;font-size:20px;box-shadow:0 8px 24px rgba(232,179,75,.35)}
+  .brand-name{font-size:20px;font-weight:700;letter-spacing:.4px;line-height:1.15}
+  .brand-sub{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent)}
+  nav.links{display:flex;gap:26px;flex-wrap:wrap} nav.links a{color:var(--muted);font-size:15px;font-weight:600}
+  nav.links a:hover,nav.links a.active{color:var(--text);text-decoration:none}
+  section.block{padding:76px 0;min-height:62vh}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 44px}
+  .sec-head .kicker{letter-spacing:3.5px;text-transform:uppercase;font-size:11.5px;color:var(--accent);font-weight:700}
+  .sec-head h1{font-size:clamp(28px,4vw,40px);margin:10px 0 8px;font-weight:800}
+  .sec-head p{color:var(--muted)} .rule{width:64px;height:3px;border-radius:3px;background:var(--accent);margin:18px auto 0}
+  .announce-list{display:grid;gap:18px;max-width:820px;margin:0 auto}
+  .announce{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:22px 26px}
+  .announce h2{font-size:18px;margin-bottom:4px}
+  .announce .date{color:var(--faint);font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px}
+  .announce p{color:var(--muted);white-space:pre-line}
+  .empty{text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--radius);padding:52px 24px;max-width:640px;margin:0 auto}
+  .empty .big{font-size:19px;color:var(--text);font-weight:700;margin-bottom:6px}
+  .loading{text-align:center;color:var(--faint);padding:40px 0}
+  footer.site{border-top:1px solid var(--line);padding:34px 0 40px;text-align:center;background:#090b0f}
+  footer.site .f-brand{font-weight:800} footer.site .f-sub{color:var(--faint);font-size:13px;margin-top:4px}
+  footer.site .copy{color:var(--muted);font-size:13.5px;margin-top:16px}
+  .admin-link{display:inline-block;margin-top:14px;color:#565d6d;font-size:12px}
+  @media(max-width:640px){section.block{padding:54px 0}nav.links{gap:18px}.brand-name{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">L</span>
+      <span><span class="brand-name">Luma Studio</span><br><span class="brand-sub">Creative Media Team</span></span>
+    </a>
+    <nav class="links">
+      <a href="index.html#home">Home</a>
+      <a href="index.html#team">Team</a>
+      <a href="announce.html" class="active">Announce</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">News &amp; Updates</div>
+        <h1>Announce</h1>
+        <p>Important announcements and the latest updates from Luma Studio.</p>
+        <div class="rule"></div>
+      </div>
+      <div id="announceArea"><div class="loading">Loading announcements…</div></div>
+    </div>
+  </section>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="f-brand">Luma Studio</div>
+    <div class="f-sub">Creative Media Team</div>
+    <div class="copy">© <span id="year"></span> Luma Studio. All rights reserved.</div>
+    <a class="admin-link" href="index.html">Admin Login</a>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const CONFIG = {
+  supabaseUrl: "https://yusqyoelufiuogityyot.supabase.co",
+  supabasePublishableKey: "sb_publishable_A-YL427ZaA-eLjZtwxSclQ_4jz_jO0i",
+  companyEmail: "theboy87430@gmail.com"
+};
+document.getElementById("year").textContent = new Date().getFullYear();
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric"});
+}
+async function load() {
+  const area = document.getElementById("announceArea");
+  let rows = [];
+  try {
+    const db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabasePublishableKey);
+    const r = await db.from("announcements").select("*").order("created_at", {ascending:false});
+    if (!r.error && Array.isArray(r.data)) rows = r.data;
+  } catch (e) { rows = []; }
+  area.replaceChildren();
+  if (!rows.length) {
+    const box = el("div", "empty");
+    box.appendChild(el("div", "big", "No announcements yet"));
+    box.appendChild(el("p", null, "There are no announcements at the moment. New updates from Luma Studio will be published here."));
+    area.appendChild(box);
+    return;
+  }
+  const list = el("div", "announce-list");
+  rows.forEach(function (a) {
+    const item = el("article", "announce");
+    item.appendChild(el("h2", null, a.title || ""));
+    if (a.created_at) item.appendChild(el("div", "date", fmtDate(a.created_at)));
+    if (a.body) item.appendChild(el("p", null, a.body));
+    list.appendChild(item);
+  });
+  area.appendChild(list);
+}
+load();
+</script>
+</body>
+</html>
