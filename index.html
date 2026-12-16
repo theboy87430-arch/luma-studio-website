@@ -286,6 +286,10 @@
   .email-btn .send{font-size:19px}
   .contact-box .tap-hint{color:var(--accent2);font-size:13.5px;font-weight:700;margin-top:14px;letter-spacing:.4px}
   html[data-theme="light"] .contact-box{box-shadow:0 14px 36px rgba(60,50,20,.14),0 10px 34px rgba(232,179,75,.22)}
+
+  .photo-previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .photo-previews img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .photo-previews .count{align-self:center;color:var(--accent2);font-weight:700;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -462,10 +466,10 @@
           <textarea id="announceBody" maxlength="2000" placeholder="Write the announcement…"></textarea>
         </div>
         <div class="field">
-          <label for="announcePhoto">Photo (optional)</label>
-          <input type="file" id="announcePhoto" accept="image/*">
-          <div class="sub">You can post a photo with this announcement. Leave empty for text only.</div>
-          <img class="photo-preview" id="announcePhotoPreview" alt="" hidden>
+          <label for="announcePhoto">Photos (optional, up to 5)</label>
+          <input type="file" id="announcePhoto" accept="image/*" multiple>
+          <div class="sub">You can post up to 5 photos together with this announcement, like Facebook. Leave empty for text only.</div>
+          <div class="photo-previews" id="announcePhotoPreview"></div>
         </div>
         <button type="submit" class="btn btn-gold" id="announceSaveBtn">Publish Announcement</button>
       </form>
@@ -768,7 +772,8 @@ function renderAdminLists() {
       }
       const grow = el("div", "grow");
       grow.appendChild(el("div", "name", a.title || ""));
-      grow.appendChild(el("div", "meta", formatDate(a.created_at)));
+      const photoCount = Array.isArray(a.image_urls) && a.image_urls.length ? a.image_urls.length : (a.image_url ? 1 : 0);
+      grow.appendChild(el("div", "meta", formatDate(a.created_at) + (photoCount ? " · " + photoCount + (photoCount === 1 ? " photo" : " photos") : "")));
       item.appendChild(grow);
       const ops = el("div", "ops");
       const delBtn = el("button", "btn btn-danger btn-sm", "Delete");
@@ -885,22 +890,25 @@ async function saveAnnouncement(event) {
   const btn = document.getElementById("announceSaveBtn");
   btn.disabled = true;
   try {
-    let imageUrl = null;
     const photoInput = document.getElementById("announcePhoto");
-    if (photoInput.files && photoInput.files[0]) {
-      showAdminMsg("Uploading photo…", "info");
-      imageUrl = await uploadPhoto(photoInput.files[0], ANNOUNCE_PHOTO_BUCKET);
+    const files = photoInput.files ? Array.prototype.slice.call(photoInput.files) : [];
+    if (files.length > 5) {
+      throw new Error("You can post a maximum of 5 photos at a time. Please choose 5 or fewer.");
+    }
+    const imageUrls = [];
+    for (let i = 0; i < files.length; i++) {
+      showAdminMsg("Uploading photo " + (i + 1) + " of " + files.length + "…", "info");
+      imageUrls.push(await uploadPhoto(files[i], ANNOUNCE_PHOTO_BUCKET));
     }
     const result = await db.from("announcements").insert({
       title: document.getElementById("announceTitle").value.trim(),
       body: document.getElementById("announceBody").value.trim(),
-      image_url: imageUrl
+      image_url: imageUrls.length ? imageUrls[0] : null,
+      image_urls: imageUrls
     });
     if (result.error) throw result.error;
     document.getElementById("announceForm").reset();
-    const annPreview = document.getElementById("announcePhotoPreview");
-    annPreview.hidden = true;
-    annPreview.removeAttribute("src");
+    clearNode(document.getElementById("announcePhotoPreview"));
     showAdminMsg("Announcement published.", "ok");
     await loadData();
   } catch (err) {
@@ -979,13 +987,19 @@ document.getElementById("memberCancelBtn").addEventListener("click", function ()
 document.getElementById("announceForm").addEventListener("submit", saveAnnouncement);
 document.getElementById("announcePhoto").addEventListener("change", function (event) {
   const preview = document.getElementById("announcePhotoPreview");
-  const file = event.target.files && event.target.files[0];
-  if (file) {
-    preview.src = URL.createObjectURL(file);
-    preview.hidden = false;
-  } else {
-    preview.hidden = true;
-    preview.removeAttribute("src");
+  clearNode(preview);
+  const files = event.target.files ? Array.prototype.slice.call(event.target.files) : [];
+  if (files.length > 5) {
+    showAdminMsg("You can post a maximum of 5 photos at a time. Please choose 5 or fewer.", "err");
+  }
+  files.slice(0, 5).forEach(function (file) {
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.alt = "";
+    preview.appendChild(img);
+  });
+  if (files.length) {
+    preview.appendChild(el("span", "count", Math.min(files.length, 5) + " / 5 photos"));
   }
 });
 document.getElementById("memberPhoto").addEventListener("change", function () {
