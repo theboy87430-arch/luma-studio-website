@@ -368,6 +368,12 @@
           <label for="announceBody">Announcement</label>
           <textarea id="announceBody" maxlength="2000" placeholder="Write the announcement…"></textarea>
         </div>
+        <div class="field">
+          <label for="announcePhoto">Photo (optional)</label>
+          <input type="file" id="announcePhoto" accept="image/*">
+          <div class="sub">You can post a photo with this announcement. Leave empty for text only.</div>
+          <img class="photo-preview" id="announcePhotoPreview" alt="" hidden>
+        </div>
         <button type="submit" class="btn btn-gold" id="announceSaveBtn">Publish Announcement</button>
       </form>
 
@@ -404,6 +410,7 @@ const CONFIG = {
 /* ======================= END OF CONFIG ======================= */
 
 const PHOTO_BUCKET = "member-photos";
+const ANNOUNCE_PHOTO_BUCKET = "announcement-photos";
 
 const isConfigured =
   typeof CONFIG.supabaseUrl === "string" &&
@@ -652,6 +659,13 @@ function renderAdminLists() {
   } else {
     announcements.forEach(function (a) {
       const item = el("div", "admin-item");
+      if (a.image_url) {
+        const img = document.createElement("img");
+        img.className = "thumb";
+        img.src = a.image_url;
+        img.alt = "";
+        item.appendChild(img);
+      }
       const grow = el("div", "grow");
       grow.appendChild(el("div", "name", a.title || ""));
       grow.appendChild(el("div", "meta", formatDate(a.created_at)));
@@ -702,15 +716,15 @@ function startEditMember(member) {
   showAdminMsg("Editing: " + (member.name || "member") + ". Change the details and press Save Changes.", "info");
 }
 
-async function uploadPhoto(file) {
+async function uploadPhoto(file, bucket) {
   const safeName = String(file.name || "photo").replace(/[^a-zA-Z0-9._-]/g, "_");
   const path = Date.now() + "-" + Math.random().toString(36).slice(2, 10) + "-" + safeName;
-  const upload = await db.storage.from(PHOTO_BUCKET).upload(path, file, {
+  const upload = await db.storage.from(bucket || PHOTO_BUCKET).upload(path, file, {
     cacheControl: "3600",
     upsert: false
   });
   if (upload.error) throw upload.error;
-  const pub = db.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+  const pub = db.storage.from(bucket || PHOTO_BUCKET).getPublicUrl(path);
   return pub && pub.data ? pub.data.publicUrl : "";
 }
 
@@ -771,12 +785,22 @@ async function saveAnnouncement(event) {
   const btn = document.getElementById("announceSaveBtn");
   btn.disabled = true;
   try {
+    let imageUrl = null;
+    const photoInput = document.getElementById("announcePhoto");
+    if (photoInput.files && photoInput.files[0]) {
+      showAdminMsg("Uploading photo…", "info");
+      imageUrl = await uploadPhoto(photoInput.files[0], ANNOUNCE_PHOTO_BUCKET);
+    }
     const result = await db.from("announcements").insert({
       title: document.getElementById("announceTitle").value.trim(),
-      body: document.getElementById("announceBody").value.trim()
+      body: document.getElementById("announceBody").value.trim(),
+      image_url: imageUrl
     });
     if (result.error) throw result.error;
     document.getElementById("announceForm").reset();
+    const annPreview = document.getElementById("announcePhotoPreview");
+    annPreview.hidden = true;
+    annPreview.removeAttribute("src");
     showAdminMsg("Announcement published.", "ok");
     await loadData();
   } catch (err) {
@@ -853,6 +877,17 @@ document.getElementById("memberCancelBtn").addEventListener("click", function ()
   showAdminMsg("", "");
 });
 document.getElementById("announceForm").addEventListener("submit", saveAnnouncement);
+document.getElementById("announcePhoto").addEventListener("change", function (event) {
+  const preview = document.getElementById("announcePhotoPreview");
+  const file = event.target.files && event.target.files[0];
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+  } else {
+    preview.hidden = true;
+    preview.removeAttribute("src");
+  }
+});
 document.getElementById("memberPhoto").addEventListener("change", function () {
   const preview = document.getElementById("photoPreview");
   if (this.files && this.files[0]) {

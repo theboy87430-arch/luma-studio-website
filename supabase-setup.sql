@@ -163,6 +163,19 @@ create policy "member_photos_admin_delete"
   to authenticated
   using (bucket_id = 'member-photos');
 
+-- Announcement photo (Admin Announce-এ ছবিও পোস্ট করতে পারবে):
+alter table public.announcements add column if not exists image_url text;
+insert into storage.buckets (id, name, public) values ('announcement-photos','announcement-photos', true)
+on conflict (id) do update set public = true;
+drop policy if exists "Public can view announcement photos" on storage.objects;
+create policy "Public can view announcement photos" on storage.objects for select to anon, authenticated using (bucket_id = 'announcement-photos');
+drop policy if exists "Admin can upload announcement photos" on storage.objects;
+create policy "Admin can upload announcement photos" on storage.objects for insert to authenticated with check (bucket_id = 'announcement-photos');
+drop policy if exists "Admin can update announcement photos" on storage.objects;
+create policy "Admin can update announcement photos" on storage.objects for update to authenticated using (bucket_id = 'announcement-photos') with check (bucket_id = 'announcement-photos');
+drop policy if exists "Admin can delete announcement photos" on storage.objects;
+create policy "Admin can delete announcement photos" on storage.objects for delete to authenticated using (bucket_id = 'announcement-photos');
+
 -- Table privileges (RLS policies-এর পাশাপাশি এগুলোও লাগবে,
 -- নইলে Publishable key দিয়ে পড়া যাবে না):
 grant usage on schema public to anon, authenticated;
