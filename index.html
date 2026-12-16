@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luma Studio — Creative Media Team</title>
+<meta name="description" content="Luma Studio is a professional Creative Media Team. Meet our team members and see our latest announcements.">
+<style>
+  :root{
+    --bg:#0b0d12; --bg2:#11141c; --card:#161a24; --card2:#1b202e;
+    --text:#f2f3f7; --muted:#a7adbb; --faint:#6f7686;
+    --accent:#e8b34b; --accent2:#f5d07a; --line:rgba(255,255,255,.09);
+    --danger:#e5534b; --ok:#3fb68b; --radius:18px;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img{max-width:100%;display:block}
+  .wrap{width:min(1180px,92%);margin:0 auto}
+
+  /* ---------- Header ---------- */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:rgba(11,13,18,.86);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand-mark{
+    width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),#b97e1e);
+    display:grid;place-items:center;color:#191204;font-weight:800;font-size:20px;
+    box-shadow:0 8px 24px rgba(232,179,75,.35);
+  }
+  .brand-name{font-size:20px;font-weight:700;letter-spacing:.4px;line-height:1.15}
+  .brand-sub{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent)}
+  nav.links{display:flex;gap:26px;flex-wrap:wrap}
+  nav.links a{color:var(--muted);font-size:15px;font-weight:600}
+  nav.links a:hover{color:var(--text);text-decoration:none}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;text-align:center;
+    padding:96px 0 84px;
+    background:
+      radial-gradient(900px 420px at 50% -120px,rgba(232,179,75,.22),transparent 65%),
+      radial-gradient(700px 380px at 85% 110%,rgba(90,110,200,.14),transparent 60%),
+      linear-gradient(180deg,#12151f 0%,var(--bg) 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .hero .kicker{letter-spacing:4px;text-transform:uppercase;font-size:12px;color:var(--accent);font-weight:700}
+  .hero h1{font-size:clamp(38px,6.5vw,68px);line-height:1.08;margin:16px auto 14px;font-weight:800;letter-spacing:.5px}
+  .hero h1 .gold{color:var(--accent)}
+  .hero p.lead{max-width:680px;margin:0 auto;color:var(--muted);font-size:clamp(16px,2.2vw,19px)}
+  .hero .cta{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-block;border:1px solid transparent;cursor:pointer;
+    padding:12px 26px;border-radius:999px;font-size:15px;font-weight:700;
+    font-family:inherit;transition:transform .15s ease,background .15s ease,color .15s ease;
+  }
+  .btn:hover{text-decoration:none;transform:translateY(-1px)}
+  .btn-gold{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#191204}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent2)}
+  .btn-sm{padding:8px 16px;font-size:13.5px}
+  .btn-danger{background:transparent;border-color:rgba(229,83,75,.55);color:#ff9d97}
+  .btn-danger:hover{background:rgba(229,83,75,.12)}
+  .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+
+  /* ---------- Sections ---------- */
+  section.block{padding:76px 0}
+  section.block.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 44px}
+  .sec-head .kicker{letter-spacing:3.5px;text-transform:uppercase;font-size:11.5px;color:var(--accent);font-weight:700}
+  .sec-head h2{font-size:clamp(28px,4vw,40px);margin:10px 0 8px;font-weight:800}
+  .sec-head p{color:var(--muted)}
+  .rule{width:64px;height:3px;border-radius:3px;background:var(--accent);margin:18px auto 0}
+
+  /* ---------- Team cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:26px}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;
+    transition:transform .2s ease,border-color .2s ease;
+  }
+  .card:hover{transform:translateY(-5px);border-color:rgba(232,179,75,.45)}
+  .card .photo{aspect-ratio:4/3.4;background:#202634;overflow:hidden}
+  .card .photo img{width:100%;height:100%;object-fit:cover}
+  .card .photo .initials{
+    width:100%;height:100%;display:grid;place-items:center;
+    font-size:56px;font-weight:800;color:var(--accent);
+    background:radial-gradient(320px 200px at 50% 0%,rgba(232,179,75,.18),transparent 70%),#202634;
+  }
+  .card .body{padding:22px 22px 24px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{font-size:20px;line-height:1.25}
+  .card .role{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:1.2px;text-transform:uppercase}
+  .card .bio{color:var(--muted);font-size:14.5px;flex:1}
+  .card .exp{
+    margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:13.5px;
+  }
+  .card .exp strong{color:var(--text)}
+
+  .empty{
+    text-align:center;color:var(--muted);border:1.5px dashed var(--line);
+    border-radius:var(--radius);padding:52px 24px;max-width:640px;margin:0 auto;background:rgba(255,255,255,.02);
+  }
+  .empty .big{font-size:19px;color:var(--text);font-weight:700;margin-bottom:6px}
+  .loading{text-align:center;color:var(--faint);padding:40px 0}
+
+  /* ---------- Announcements ---------- */
+  .announce-list{display:grid;gap:18px;max-width:820px;margin:0 auto}
+  .announce{
+    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:14px;padding:22px 26px;
+  }
+  .announce h3{font-size:18px;margin-bottom:4px}
+  .announce .date{color:var(--faint);font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px}
+  .announce p{color:var(--muted);white-space:pre-line}
+
+  /* ---------- Contact ---------- */
+  .contact-box{
+    max-width:640px;margin:0 auto;text-align:center;
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:44px 30px;box-shadow:var(--shadow);
+  }
+  .contact-box .label{letter-spacing:3px;text-transform:uppercase;font-size:11.5px;color:var(--accent);font-weight:700}
+  .contact-box .email{font-size:clamp(18px,3vw,24px);font-weight:700;margin-top:12px;word-break:break-all}
+  .contact-box p{color:var(--muted);margin-top:10px}
+
+  /* ---------- Footer ---------- */
+  footer.site{border-top:1px solid var(--line);padding:34px 0 40px;text-align:center;background:#090b0f}
+  footer.site .f-brand{font-weight:800;letter-spacing:.5px}
+  footer.site .f-sub{color:var(--faint);font-size:13px;margin-top:4px}
+  footer.site .copy{color:var(--muted);font-size:13.5px;margin-top:16px}
+  .admin-link{
+    display:inline-block;margin-top:14px;color:#565d6d;font-size:12px;
+    background:none;border:none;cursor:pointer;font-family:inherit;padding:4px 8px;
+  }
+  .admin-link:hover{color:#8a92a5;text-decoration:underline}
+
+  /* ---------- Admin panel ---------- */
+  .admin-overlay{
+    position:fixed;inset:0;z-index:100;overflow-y:auto;
+    background:rgba(5,6,9,.82);backdrop-filter:blur(6px);
+    padding:28px 14px 60px;
+  }
+  .admin-overlay[hidden]{display:none}
+  .admin-box{
+    width:min(920px,100%);margin:0 auto;background:var(--bg2);
+    border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+    padding:30px clamp(18px,4vw,40px) 40px;
+  }
+  .admin-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .admin-top h2{font-size:24px}
+  .admin-top .who{color:var(--muted);font-size:13.5px}
+  .admin-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .admin-box h3.sec{font-size:18px;margin:34px 0 14px;padding-top:26px;border-top:1px solid var(--line)}
+  .admin-box h3.sec:first-of-type{border-top:none;padding-top:6px}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:16px}
+  form .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){form .row{grid-template-columns:1fr}}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px;color:var(--text)}
+  .field .sub{color:var(--faint);font-size:12.5px;margin-top:4px}
+  .field input[type="text"],.field input[type="email"],.field input[type="password"],
+  .field textarea,.field input[type="file"]{
+    width:100%;background:#0e1119;border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:11px 13px;font-size:15px;font-family:inherit;
+  }
+  .field textarea{min-height:96px;resize:vertical}
+  .field input:focus,.field textarea:focus{outline:2px solid rgba(232,179,75,.6);border-color:var(--accent)}
+  .photo-preview{width:110px;height:110px;border-radius:14px;object-fit:cover;border:1px solid var(--line);margin-top:10px}
+  .photo-preview[hidden]{display:none}
+  .msg{border-radius:10px;padding:12px 16px;font-size:14.5px;margin:16px 0;display:none}
+  .msg.show{display:block}
+  .msg.err{background:rgba(229,83,75,.13);border:1px solid rgba(229,83,75,.5);color:#ffb4ae}
+  .msg.ok{background:rgba(63,182,139,.13);border:1px solid rgba(63,182,139,.5);color:#9fe3c9}
+  .msg.info{background:rgba(232,179,75,.1);border:1px solid rgba(232,179,75,.45);color:var(--accent2)}
+  .admin-list{display:grid;gap:12px;margin-top:18px}
+  .admin-item{
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;
+  }
+  .admin-item img.thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:0 0 auto;background:#202634}
+  .admin-item .thumb-initials{
+    width:56px;height:56px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
+    background:#202634;color:var(--accent);font-weight:800;font-size:20px;
+  }
+  .admin-item .grow{flex:1;min-width:180px}
+  .admin-item .name{font-weight:700}
+  .admin-item .meta{color:var(--muted);font-size:13.5px}
+  .admin-item .ops{display:flex;gap:8px;flex-wrap:wrap}
+  .login-box{max-width:420px;margin:10px auto 0}
+
+  @media(max-width:640px){
+    .hero{padding:64px 0 56px}
+    section.block{padding:54px 0}
+    nav.links{gap:18px}
+    .brand-name{font-size:18px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#home">
+      <span class="brand-mark">L</span>
+      <span>
+        <span class="brand-name">Luma Studio</span><br>
+        <span class="brand-sub">Creative Media Team</span>
+      </span>
+    </a>
+    <nav class="links">
+      <a href="#home">Home</a>
+      <a href="#team">Team</a>
+      <a href="#announce">Announce</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Home / Hero -->
+  <section class="hero" id="home">
+    <div class="wrap">
+      <div class="kicker">Luma Studio</div>
+      <h1>Welcome to <span class="gold">Luma Studio</span></h1>
+      <p class="lead">
+        We are a professional Creative Media Team. We create visual stories with
+        passion, craft and care — and we are proud to introduce the people behind our work.
+      </p>
+      <div class="cta">
+        <a class="btn btn-gold" href="#team">Meet Our Team</a>
+        <a class="btn btn-ghost" href="#announce">Latest Announcements</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="block" id="team">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Our People</div>
+        <h2>Team Members</h2>
+        <p>The creative minds of Luma Studio.</p>
+        <div class="rule"></div>
+      </div>
+      <div id="teamArea"><div class="loading">Loading team members…</div></div>
+    </div>
+  </section>
+
+  <!-- Announce -->
+  <section class="block alt" id="announce">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">News &amp; Updates</div>
+        <h2>Announce</h2>
+        <p>Important announcements and the latest updates from Luma Studio.</p>
+        <div class="rule"></div>
+      </div>
+      <div id="announceArea"><div class="loading">Loading announcements…</div></div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="block" id="contact">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Get in Touch</div>
+        <h2>Contact</h2>
+        <p>For professional enquiries, please contact Luma Studio.</p>
+        <div class="rule"></div>
+      </div>
+      <div class="contact-box" id="contactBox"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-brand">Luma Studio</div>
+    <div class="f-sub">Creative Media Team</div>
+    <div class="copy">© <span id="year"></span> Luma Studio. All rights reserved.</div>
+    <button type="button" class="admin-link" id="adminLoginLink">Admin Login</button>
+  </div>
+</footer>
+
+<!-- ================= Admin Panel (hidden until login) ================= -->
+<div class="admin-overlay" id="adminOverlay" hidden>
+  <div class="admin-box" role="dialog" aria-label="Admin Panel">
+    <div class="admin-top">
+      <div>
+        <h2>Admin Panel</h2>
+        <div class="who" id="adminWho"></div>
+      </div>
+      <div class="admin-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="adminCloseBtn">Close</button>
+        <button type="button" class="btn btn-danger btn-sm" id="logoutBtn" hidden>Log Out</button>
+      </div>
+    </div>
+
+    <div class="msg" id="adminMsg" role="status"></div>
+
+    <!-- Login -->
+    <div id="loginView" class="login-box">
+      <p class="hint">Only the authorised admin can log in here. Visitors do not need an account.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Admin Email</label>
+          <input type="email" id="loginEmail" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-gold" id="loginBtn" style="width:100%">Log In</button>
+      </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardView" hidden>
+      <h3 class="sec" id="memberFormTitle">Add Team Member</h3>
+      <p class="hint">Fill in the details below. Changes appear on the public website automatically — no code editing needed.</p>
+      <form id="memberForm">
+        <div class="row">
+          <div class="field">
+            <label for="memberName">Full Name *</label>
+            <input type="text" id="memberName" required maxlength="120">
+          </div>
+          <div class="field">
+            <label for="memberRole">Role / Position *</label>
+            <input type="text" id="memberRole" required maxlength="120" placeholder="e.g. Director, Editor, Cinematographer">
+          </div>
+        </div>
+        <div class="field">
+          <label for="memberBio">Short Biography</label>
+          <textarea id="memberBio" maxlength="600" placeholder="A short introduction of this team member…"></textarea>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="memberExperience">Experience</label>
+            <input type="text" id="memberExperience" maxlength="120" placeholder="e.g. 5 years">
+          </div>
+          <div class="field">
+            <label for="memberPhoto">Profile Photo</label>
+            <input type="file" id="memberPhoto" accept="image/*">
+            <div class="sub">Choose a photo to upload. Leave empty to keep the current photo when editing.</div>
+            <img class="photo-preview" id="photoPreview" alt="Photo preview" hidden>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="submit" class="btn btn-gold" id="memberSaveBtn">Add Member</button>
+          <button type="button" class="btn btn-ghost" id="memberCancelBtn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+
+      <h3 class="sec">Current Team Members</h3>
+      <div class="admin-list" id="adminMemberList"></div>
+
+      <h3 class="sec">Add Announcement</h3>
+      <form id="announceForm">
+        <div class="field">
+          <label for="announceTitle">Title *</label>
+          <input type="text" id="announceTitle" required maxlength="160">
+        </div>
+        <div class="field">
+          <label for="announceBody">Announcement</label>
+          <textarea id="announceBody" maxlength="2000" placeholder="Write the announcement…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold" id="announceSaveBtn">Publish Announcement</button>
+      </form>
+
+      <h3 class="sec">Current Announcements</h3>
+      <div class="admin-list" id="adminAnnounceList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+/* =====================================================================
+   CONFIG — EDIT ONLY THIS PART
+   ---------------------------------------------------------------------
+   1) supabaseUrl:           your Supabase Project URL
+                             (Supabase Dashboard -> Project Settings -> API)
+   2) supabasePublishableKey: your Publishable key (starts with "sb_publishable_"
+                             or the older "anon" public key).
+                             This key is safe in public code ONLY because
+                             Row Level Security (RLS) protects the database.
+   3) companyEmail:          Luma Studio's company email (shown in Contact).
+                             Leave empty ("") to hide the email.
+
+   NEVER put the Supabase Secret key / service_role key here or anywhere
+   in this file. The secret key must never be in public HTML/JavaScript.
+   ===================================================================== */
+const CONFIG = {
+  supabaseUrl: "https://yusqyoelufiuogityyot.supabase.co",
+  supabasePublishableKey: "sb_publishable_A-YL427ZaA-eLjZtwxSclQ_4jz_jO0i",
+  companyEmail: "theboy87430@gmail.com"
+};
+/* ======================= END OF CONFIG ======================= */
+
+const PHOTO_BUCKET = "member-photos";
+
+const isConfigured =
+  typeof CONFIG.supabaseUrl === "string" &&
+  CONFIG.supabaseUrl.startsWith("https://") &&
+  !CONFIG.supabaseUrl.includes("REPLACE_ME") &&
+  typeof CONFIG.supabasePublishableKey === "string" &&
+  CONFIG.supabasePublishableKey.length > 20 &&
+  !CONFIG.supabasePublishableKey.includes("REPLACE_ME");
+
+let db = null;
+if (isConfigured && window.supabase && typeof window.supabase.createClient === "function") {
+  db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabasePublishableKey);
+}
+
+let members = [];
+let announcements = [];
+let currentUser = null;
+let editingMemberId = null;
+let editingPhotoUrl = "";
+
+/* ---------- Small DOM helpers (all user text goes through textContent) ---------- */
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+function clearNode(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+function initialsOf(name) {
+  const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+function formatDate(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+}
+
+/* ---------- Contact ---------- */
+function renderContact() {
+  const box = document.getElementById("contactBox");
+  clearNode(box);
+  box.appendChild(el("div", "label", "Company Email"));
+  const email = String(CONFIG.companyEmail || "").trim();
+  if (email) {
+    const line = el("div", "email");
+    const link = el("a", null, email);
+    link.href = "mailto:" + email;
+    line.appendChild(link);
+    box.appendChild(line);
+    box.appendChild(el("p", null, "We usually reply within a few working days."));
+  } else {
+    box.appendChild(el("p", null, "Our company email will be published here soon. Thank you for your interest in Luma Studio."));
+  }
+}
+
+/* ---------- Public: team members ---------- */
+function emptyState(title, text) {
+  const box = el("div", "empty");
+  box.appendChild(el("div", "big", title));
+  box.appendChild(el("div", null, text));
+  return box;
+}
+
+function memberCard(member) {
+  const card = el("article", "card");
+
+  const photoBox = el("div", "photo");
+  if (member.photo_url) {
+    const img = document.createElement("img");
+    img.src = member.photo_url;
+    img.alt = member.name ? "Photo of " + member.name : "Team member photo";
+    img.loading = "lazy";
+    img.addEventListener("error", function () {
+      clearNode(photoBox);
+      photoBox.appendChild(el("div", "initials", initialsOf(member.name)));
+    });
+    photoBox.appendChild(img);
+  } else {
+    photoBox.appendChild(el("div", "initials", initialsOf(member.name)));
+  }
+  card.appendChild(photoBox);
+
+  const body = el("div", "body");
+  body.appendChild(el("h3", null, member.name || ""));
+  if (member.role) body.appendChild(el("div", "role", member.role));
+  if (member.bio) body.appendChild(el("p", "bio", member.bio));
+  if (member.experience) {
+    const exp = el("div", "exp");
+    exp.appendChild(el("strong", null, "Experience: "));
+    exp.appendChild(document.createTextNode(String(member.experience)));
+    body.appendChild(exp);
+  }
+  card.appendChild(body);
+  return card;
+}
+
+function renderTeam() {
+  const area = document.getElementById("teamArea");
+  clearNode(area);
+  if (!members.length) {
+    area.appendChild(emptyState(
+      "Team profiles coming soon",
+      "Our team member profiles will appear here shortly. Please check back soon."
+    ));
+    return;
+  }
+  const grid = el("div", "grid");
+  members.forEach(function (m) { grid.appendChild(memberCard(m)); });
+  area.appendChild(grid);
+}
+
+/* ---------- Public: announcements ---------- */
+function renderAnnouncements() {
+  const area = document.getElementById("announceArea");
+  clearNode(area);
+  if (!announcements.length) {
+    area.appendChild(emptyState(
+      "No announcements yet",
+      "There are no announcements at the moment. New updates from Luma Studio will be published here."
+    ));
+    return;
+  }
+  const list = el("div", "announce-list");
+  announcements.forEach(function (a) {
+    const item = el("article", "announce");
+    item.appendChild(el("h3", null, a.title || ""));
+    const dateText = formatDate(a.created_at);
+    if (dateText) item.appendChild(el("div", "date", dateText));
+    if (a.body) item.appendChild(el("p", null, a.body));
+    list.appendChild(item);
+  });
+  area.appendChild(list);
+}
+
+/* ---------- Data loading ---------- */
+async function loadData() {
+  if (!db) {
+    members = [];
+    announcements = [];
+    renderTeam();
+    renderAnnouncements();
+    renderAdminLists();
+    return;
+  }
+  try {
+    const memberResult = await db
+      .from("employees")
+      .select("id,name,photo_url,role,bio,experience,created_at")
+      .order("created_at", { ascending: true });
+    members = (!memberResult.error && Array.isArray(memberResult.data)) ? memberResult.data : [];
+  } catch (e) {
+    members = [];
+  }
+  try {
+    const announceResult = await db
+      .from("announcements")
+      .select("id,title,body,created_at")
+      .order("created_at", { ascending: false });
+    announcements = (!announceResult.error && Array.isArray(announceResult.data)) ? announceResult.data : [];
+  } catch (e) {
+    announcements = [];
+  }
+  renderTeam();
+  renderAnnouncements();
+  renderAdminLists();
+}
+
+/* ---------- Admin: messages & views ---------- */
+function showAdminMsg(text, kind) {
+  const msg = document.getElementById("adminMsg");
+  msg.textContent = text || "";
+  msg.className = "msg" + (text ? " show " + (kind || "info") : "");
+}
+function setAdminView() {
+  const loggedIn = !!currentUser;
+  document.getElementById("loginView").hidden = loggedIn;
+  document.getElementById("dashboardView").hidden = !loggedIn;
+  document.getElementById("logoutBtn").hidden = !loggedIn;
+  document.getElementById("adminWho").textContent =
+    loggedIn ? "Logged in as " + (currentUser.email || "admin") : "";
+}
+function openAdmin() {
+  document.getElementById("adminOverlay").hidden = false;
+  document.body.style.overflow = "hidden";
+  if (!db) {
+    showAdminMsg("Supabase is not connected yet. Please add the Project URL and Publishable key in the CONFIG part at the top of the script in index.html, then reload the page. (See README.md.)", "info");
+  } else if (!currentUser) {
+    showAdminMsg("", "");
+  }
+  setAdminView();
+}
+function closeAdmin() {
+  document.getElementById("adminOverlay").hidden = true;
+  document.body.style.overflow = "";
+}
+
+/* ---------- Admin: lists ---------- */
+function renderAdminLists() {
+  const memberList = document.getElementById("adminMemberList");
+  const announceList = document.getElementById("adminAnnounceList");
+  if (!memberList || !announceList) return;
+  clearNode(memberList);
+  clearNode(announceList);
+
+  if (!members.length) {
+    memberList.appendChild(el("p", "hint", "No team members yet. Add the first member using the form above."));
+  } else {
+    members.forEach(function (m) {
+      const item = el("div", "admin-item");
+      if (m.photo_url) {
+        const img = document.createElement("img");
+        img.className = "thumb";
+        img.src = m.photo_url;
+        img.alt = "";
+        item.appendChild(img);
+      } else {
+        item.appendChild(el("div", "thumb-initials", initialsOf(m.name)));
+      }
+      const grow = el("div", "grow");
+      grow.appendChild(el("div", "name", m.name || ""));
+      grow.appendChild(el("div", "meta", [m.role, m.experience].filter(Boolean).join(" · ")));
+      item.appendChild(grow);
+
+      const ops = el("div", "ops");
+      const editBtn = el("button", "btn btn-ghost btn-sm", "Edit");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", function () { startEditMember(m); });
+      const delBtn = el("button", "btn btn-danger btn-sm", "Delete");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", function () { deleteMember(m); });
+      ops.appendChild(editBtn);
+      ops.appendChild(delBtn);
+      item.appendChild(ops);
+      memberList.appendChild(item);
+    });
+  }
+
+  if (!announcements.length) {
+    announceList.appendChild(el("p", "hint", "No announcements yet."));
+  } else {
+    announcements.forEach(function (a) {
+      const item = el("div", "admin-item");
+      const grow = el("div", "grow");
+      grow.appendChild(el("div", "name", a.title || ""));
+      grow.appendChild(el("div", "meta", formatDate(a.created_at)));
+      item.appendChild(grow);
+      const ops = el("div", "ops");
+      const delBtn = el("button", "btn btn-danger btn-sm", "Delete");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", function () { deleteAnnouncement(a); });
+      ops.appendChild(delBtn);
+      item.appendChild(ops);
+      announceList.appendChild(item);
+    });
+  }
+}
+
+/* ---------- Admin: member form ---------- */
+function resetMemberForm() {
+  editingMemberId = null;
+  editingPhotoUrl = "";
+  document.getElementById("memberForm").reset();
+  const preview = document.getElementById("photoPreview");
+  preview.hidden = true;
+  preview.removeAttribute("src");
+  document.getElementById("memberFormTitle").textContent = "Add Team Member";
+  document.getElementById("memberSaveBtn").textContent = "Add Member";
+  document.getElementById("memberCancelBtn").hidden = true;
+}
+function startEditMember(member) {
+  editingMemberId = member.id;
+  editingPhotoUrl = member.photo_url || "";
+  document.getElementById("memberName").value = member.name || "";
+  document.getElementById("memberRole").value = member.role || "";
+  document.getElementById("memberBio").value = member.bio || "";
+  document.getElementById("memberExperience").value = member.experience || "";
+  document.getElementById("memberPhoto").value = "";
+  const preview = document.getElementById("photoPreview");
+  if (editingPhotoUrl) {
+    preview.src = editingPhotoUrl;
+    preview.hidden = false;
+  } else {
+    preview.hidden = true;
+    preview.removeAttribute("src");
+  }
+  document.getElementById("memberFormTitle").textContent = "Edit Team Member";
+  document.getElementById("memberSaveBtn").textContent = "Save Changes";
+  document.getElementById("memberCancelBtn").hidden = false;
+  document.getElementById("memberFormTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+  showAdminMsg("Editing: " + (member.name || "member") + ". Change the details and press Save Changes.", "info");
+}
+
+async function uploadPhoto(file) {
+  const safeName = String(file.name || "photo").replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = Date.now() + "-" + Math.random().toString(36).slice(2, 10) + "-" + safeName;
+  const upload = await db.storage.from(PHOTO_BUCKET).upload(path, file, {
+    cacheControl: "3600",
+    upsert: false
+  });
+  if (upload.error) throw upload.error;
+  const pub = db.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+  return pub && pub.data ? pub.data.publicUrl : "";
+}
+
+async function saveMember(event) {
+  event.preventDefault();
+  if (!db || !currentUser) return;
+  const saveBtn = document.getElementById("memberSaveBtn");
+  saveBtn.disabled = true;
+  try {
+    let photoUrl = editingPhotoUrl;
+    const fileInput = document.getElementById("memberPhoto");
+    if (fileInput.files && fileInput.files[0]) {
+      showAdminMsg("Uploading photo…", "info");
+      photoUrl = await uploadPhoto(fileInput.files[0]);
+    }
+    const payload = {
+      name: document.getElementById("memberName").value.trim(),
+      role: document.getElementById("memberRole").value.trim(),
+      bio: document.getElementById("memberBio").value.trim(),
+      experience: document.getElementById("memberExperience").value.trim(),
+      photo_url: photoUrl || null
+    };
+    let result;
+    if (editingMemberId) {
+      result = await db.from("employees").update(payload).eq("id", editingMemberId);
+    } else {
+      result = await db.from("employees").insert(payload);
+    }
+    if (result.error) throw result.error;
+    showAdminMsg(editingMemberId ? "Member updated successfully." : "Member added successfully.", "ok");
+    resetMemberForm();
+    await loadData();
+  } catch (err) {
+    showAdminMsg("Could not save the member. " + (err && err.message ? err.message : "Please try again."), "err");
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
+
+async function deleteMember(member) {
+  if (!db || !currentUser) return;
+  if (!window.confirm("Delete \"" + (member.name || "this member") + "\" from the website? This cannot be undone.")) return;
+  try {
+    const result = await db.from("employees").delete().eq("id", member.id);
+    if (result.error) throw result.error;
+    if (editingMemberId === member.id) resetMemberForm();
+    showAdminMsg("Member deleted.", "ok");
+    await loadData();
+  } catch (err) {
+    showAdminMsg("Could not delete the member. " + (err && err.message ? err.message : ""), "err");
+  }
+}
+
+/* ---------- Admin: announcements ---------- */
+async function saveAnnouncement(event) {
+  event.preventDefault();
+  if (!db || !currentUser) return;
+  const btn = document.getElementById("announceSaveBtn");
+  btn.disabled = true;
+  try {
+    const result = await db.from("announcements").insert({
+      title: document.getElementById("announceTitle").value.trim(),
+      body: document.getElementById("announceBody").value.trim()
+    });
+    if (result.error) throw result.error;
+    document.getElementById("announceForm").reset();
+    showAdminMsg("Announcement published.", "ok");
+    await loadData();
+  } catch (err) {
+    showAdminMsg("Could not publish the announcement. " + (err && err.message ? err.message : ""), "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+async function deleteAnnouncement(announcement) {
+  if (!db || !currentUser) return;
+  if (!window.confirm("Delete this announcement? This cannot be undone.")) return;
+  try {
+    const result = await db.from("announcements").delete().eq("id", announcement.id);
+    if (result.error) throw result.error;
+    showAdminMsg("Announcement deleted.", "ok");
+    await loadData();
+  } catch (err) {
+    showAdminMsg("Could not delete the announcement. " + (err && err.message ? err.message : ""), "err");
+  }
+}
+
+/* ---------- Admin: auth ---------- */
+async function handleLogin(event) {
+  event.preventDefault();
+  if (!db) {
+    showAdminMsg("Supabase is not connected yet. Please add the Project URL and Publishable key in the CONFIG part of index.html first. (See README.md.)", "err");
+    return;
+  }
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  try {
+    const result = await db.auth.signInWithPassword({
+      email: document.getElementById("loginEmail").value.trim(),
+      password: document.getElementById("loginPassword").value
+    });
+    if (result.error) throw result.error;
+    currentUser = result.data && result.data.user ? result.data.user : null;
+    document.getElementById("loginForm").reset();
+    showAdminMsg("Welcome back. You are logged in as admin.", "ok");
+    setAdminView();
+    await loadData();
+  } catch (err) {
+    showAdminMsg("Login failed. Please check the admin email and password. " + (err && err.message ? "(" + err.message + ")" : ""), "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+async function handleLogout() {
+  if (db) {
+    try { await db.auth.signOut(); } catch (e) { /* ignore */ }
+  }
+  currentUser = null;
+  resetMemberForm();
+  showAdminMsg("You have been logged out.", "ok");
+  setAdminView();
+}
+
+/* ---------- Init ---------- */
+document.getElementById("year").textContent = new Date().getFullYear();
+renderContact();
+document.getElementById("adminLoginLink").addEventListener("click", openAdmin);
+document.getElementById("adminCloseBtn").addEventListener("click", closeAdmin);
+document.getElementById("adminOverlay").addEventListener("click", function (event) {
+  if (event.target === this) closeAdmin();
+});
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") closeAdmin();
+});
+document.getElementById("loginForm").addEventListener("submit", handleLogin);
+document.getElementById("logoutBtn").addEventListener("click", handleLogout);
+document.getElementById("memberForm").addEventListener("submit", saveMember);
+document.getElementById("memberCancelBtn").addEventListener("click", function () {
+  resetMemberForm();
+  showAdminMsg("", "");
+});
+document.getElementById("announceForm").addEventListener("submit", saveAnnouncement);
+document.getElementById("memberPhoto").addEventListener("change", function () {
+  const preview = document.getElementById("photoPreview");
+  if (this.files && this.files[0]) {
+    preview.src = URL.createObjectURL(this.files[0]);
+    preview.hidden = false;
+  }
+});
+
+(async function init() {
+  if (db) {
+    try {
+      const sessionResult = await db.auth.getSession();
+      const session = sessionResult && sessionResult.data ? sessionResult.data.session : null;
+      currentUser = session ? session.user : null;
+    } catch (e) {
+      currentUser = null;
+    }
+    db.auth.onAuthStateChange(function (_event, session) {
+      currentUser = session ? session.user : null;
+      setAdminView();
+    });
+  }
+  setAdminView();
+  await loadData();
+})();
+</script>
+</body>
+</html>
