@@ -246,6 +246,13 @@
   html[data-theme="light"] .admin-item img.thumb,html[data-theme="light"] .admin-item .thumb-initials{background:#f0e9da}
   html[data-theme="light"] .msg.err{color:#a02c26}
   html[data-theme="light"] .msg.ok{color:#1d6b4d}
+
+  /* Keep the theme button at the top-right on mobile too */
+  @media(max-width:760px){
+    .nav{flex-wrap:wrap}
+    nav.links{order:3;width:100%}
+    .theme-toggle{order:2;margin-left:auto}
+  }
 </style>
 </head>
 <body>

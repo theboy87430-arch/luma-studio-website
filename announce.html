@@ -69,6 +69,13 @@
   html[data-theme="light"] footer.site{background:#efece4}
   html[data-theme="light"] .admin-link{color:#9aa0ae}
   html[data-theme="light"] .admin-link:hover{color:#6b7280}
+
+  /* Keep the theme button at the top-right on mobile too */
+  @media(max-width:760px){
+    .nav{flex-wrap:wrap}
+    nav.links{order:3;width:100%}
+    .theme-toggle{order:2;margin-left:auto}
+  }
 </style>
 </head>
 <body>
