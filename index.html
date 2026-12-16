@@ -265,6 +265,27 @@
   .week-graph .bar{width:min(44px,80%);border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--accent2),var(--accent));min-height:3px;transition:height .4s ease}
   .week-graph .val{font-weight:800;font-size:14px}
   .week-graph .day{color:var(--muted);font-size:12px;padding-bottom:10px}
+
+  /* ---------- Contact email (eye-catching) ---------- */
+  .contact-box{border-color:rgba(232,179,75,.4);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(232,179,75,.08),0 10px 44px rgba(232,179,75,.12)}
+  .mail-icon{
+    width:64px;height:64px;border-radius:50%;margin:0 auto 16px;
+    display:grid;place-items:center;font-size:30px;color:#191204;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    box-shadow:0 10px 30px rgba(232,179,75,.45);
+  }
+  .email-btn{
+    display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+    margin-top:16px;padding:15px 30px;border-radius:999px;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    color:#191204;font-size:clamp(16px,2.8vw,21px);font-weight:800;letter-spacing:.2px;
+    box-shadow:0 12px 34px rgba(232,179,75,.4);
+    transition:transform .15s ease,box-shadow .15s ease;word-break:break-all;
+  }
+  .email-btn:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 18px 44px rgba(232,179,75,.55)}
+  .email-btn .send{font-size:19px}
+  .contact-box .tap-hint{color:var(--accent2);font-size:13.5px;font-weight:700;margin-top:14px;letter-spacing:.4px}
+  html[data-theme="light"] .contact-box{box-shadow:0 14px 36px rgba(60,50,20,.14),0 10px 34px rgba(232,179,75,.22)}
 </style>
 </head>
 <body>
@@ -529,14 +550,17 @@ function formatDate(value) {
 function renderContact() {
   const box = document.getElementById("contactBox");
   clearNode(box);
+  box.appendChild(el("div", "mail-icon", "\u2709"));
   box.appendChild(el("div", "label", "Company Email"));
   const email = String(CONFIG.companyEmail || "").trim();
   if (email) {
-    const line = el("div", "email");
-    const link = el("a", null, email);
-    link.href = "mailto:" + email;
-    line.appendChild(link);
-    box.appendChild(line);
+    const link = el("a", "email-btn");
+    link.href = "mailto:" + email + "?subject=" + encodeURIComponent("Enquiry for Luma Studio");
+    link.title = "Click to send an email to Luma Studio";
+    link.appendChild(el("span", "send", "\u2709"));
+    link.appendChild(el("span", null, email));
+    box.appendChild(link);
+    box.appendChild(el("div", "tap-hint", "Click the email to write to us directly"));
     box.appendChild(el("p", null, "We usually reply within a few working days."));
   } else {
     box.appendChild(el("p", null, "Our company email will be published here soon. Thank you for your interest in Luma Studio."));
